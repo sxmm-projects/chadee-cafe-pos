@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cha Dee — Smart Café POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-circle">
+        <img src="/mnt/user-data/uploads/1778217568393_image.png" alt="Cha Dee logo"
+          onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:serif;font-size:22px;color:#e8a84a;\'>CD</div>'">
+      </div>
+      <div class="brand">Cha Dee</div>
+      <div class="tagline">Smart Café POS</div>
+    </div>
+    <div class="sidebar-time">
+      <div class="time" id="clock">00:00</div>
+      <div class="date" id="date-display"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-section="pos" onclick="switchSection('pos',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>POS</span>
+      </button>
+      <button class="nav-item" data-section="orders" onclick="switchSection('orders',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        <span>Orders</span>
+      </button>
+      <button class="nav-item" data-section="inventory" onclick="switchSection('inventory',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+        <span>Inventory</span>
+      </button>
+      <button class="nav-item" data-section="dashboard" onclick="switchSection('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span>Dashboard</span>
+      </button>
+    </nav>
+    <div class="sidebar-stats">
+      <div class="stat-row">
+        <span class="stat-label">Today's Sales</span>
+      </div>
+      <div class="stat-revenue" id="sidebar-revenue">฿0</div>
+      <div class="stat-row" style="margin-top:8px">
+        <span class="stat-label">Orders</span>
+        <span class="stat-value" id="sidebar-orders">0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- POS SECTION -->
+    <section class="section active" id="section-pos" style="flex-direction: row; overflow: hidden;">
+      <div class="menu-panel">
+        <div class="menu-header">
+          <h1>Select Items</h1>
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search menu..." oninput="filterMenu()">
+          </div>
+        </div>
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
+
+      <div class="order-panel">
+        <div class="order-header">
+          <h2>Current Order</h2>
+          <div class="order-num" id="orderNumDisplay">Order #001</div>
+          <div class="table-selector">
+            <label>Table:</label>
+            <select id="tableSelect">
+              <option value="takeaway">Takeaway</option>
+              <option value="1">Table 1</option>
+              <option value="2">Table 2</option>
+              <option value="3">Table 3</option>
+              <option value="4">Table 4</option>
+              <option value="5">Table 5</option>
+              <option value="6">Table 6</option>
+              <option value="bar">Bar Seat</option>
+            </select>
+          </div>
+        </div>
+        <div class="order-items" id="orderItems">
+          <div class="order-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            <p>Tap items to add them to the order</p>
+          </div>
+        </div>
+        <div class="order-summary">
+          <textarea class="note-input" id="orderNote" rows="2" placeholder="Order notes (allergies, preferences...)"></textarea>
+          <div class="summary-row"><span>Subtotal</span><span id="subtotalDisplay">฿0.00</span></div>
+          <div class="summary-row"><span>VAT 7%</span><span id="vatDisplay">฿0.00</span></div>
+          <hr class="summary-divider">
+          <div class="summary-row total"><span>Total</span><span id="totalDisplay">฿0.00</span></div>
+          <button class="checkout-btn" id="checkoutBtn" onclick="openPaymentModal()" disabled>Proceed to Payment</button>
+          <button class="clear-btn" onclick="clearOrder()">Clear Order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS SECTION -->
+    <section class="section" id="section-orders">
+      <div class="view-panel">
+        <h2 class="view-title">Live Orders</h2>
+        <div class="orders-grid" id="ordersGrid"></div>
+      </div>
+    </section>
+
+    <!-- INVENTORY SECTION -->
+    <section class="section" id="section-inventory">
+      <div class="view-panel">
+        <h2 class="view-title">Inventory</h2>
+        <div class="inventory-table-wrap">
+          <table id="inventoryTable">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Level</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <section class="section" id="section-dashboard">
+      <div class="view-panel">
+        <h2 class="view-title">Dashboard</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+        <h3 style="font-family: var(--font-display); font-size: 20px; color: var(--espresso); margin-top: 8px;">Top Sellers</h3>
+        <div class="top-items-list" id="topItemsList"></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay hidden" id="paymentModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
+    <div id="paymentStep1">
+      <div class="modal-title">Payment</div>
+      <div class="modal-subtitle" id="paymentSubtitle"></div>
+      <div class="modal-order-summary" id="modalOrderSummary"></div>
+      <div class="payment-methods">
+        <div class="payment-card selected" id="pay-cash" onclick="selectPayment('cash')">
+          <span class="pay-icon">💵</span>
+          <div class="pay-label">Cash</div>
+          <div class="pay-sublabel">Count &amp; confirm</div>
+        </div>
+        <div class="payment-card" id="pay-qr" onclick="selectPayment('qr')">
+          <span class="pay-icon">📱</span>
+          <div class="pay-label">QR Code</div>
+          <div class="pay-sublabel">Scan to pay</div>
+        </div>
+      </div>
+      <div class="cash-section" id="cashSection">
+        <div class="cash-input-row">
+          <label>Cash received:</label>
+          <input type="number" id="cashInput" placeholder="0.00" oninput="calcChange()" min="0" step="0.01">
+        </div>
+        <div class="cash-presets" id="cashPresets"></div>
+        <div class="change-display">
+          <span class="change-label">Change to return</span>
+          <span class="change-amount" id="changeDisplay">฿0.00</span>
+        </div>
+      </div>
+      <div class="qr-section hidden" id="qrSection">
+        <div id="qrcode"></div>
+        <div class="qr-amount" id="qrAmount"></div>
+        <div class="qr-note">Show QR code to customer to scan</div>
+      </div>
+      <button class="confirm-btn" id="confirmPayBtn" onclick="confirmPayment()">Confirm Payment</button>
+    </div>
+    <div id="paymentStep2" class="hidden">
+      <div class="success-screen">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2>Payment Complete!</h2>
+        <p id="successMsg"></p>
+        <div class="ticket-card" id="receiptCard"></div>
+        <button class="new-order-btn" onclick="startNewOrder()">New Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK EDIT MODAL -->
+<div class="modal-overlay hidden" id="stockModal">
+  <div class="modal" style="width: 340px;">
+    <button class="modal-close" onclick="closeModal('stockModal')">✕</button>
+    <div class="modal-title">Update Stock</div>
+    <div class="modal-subtitle" id="stockModalSubtitle"></div>
+    <div style="margin: 20px 0;">
+      <label style="font-size: 13px; color: var(--text-secondary); font-weight: 500; display:block; margin-bottom: 8px;">New stock quantity</label>
+      <input type="number" id="stockInputField" min="0" style="width:100%; font-family: var(--font-body); font-size: 16px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--cream); color: var(--text-primary); outline: none;">
+    </div>
+    <button class="confirm-btn" onclick="saveStock()">Save Stock</button>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
